@@ -695,10 +695,13 @@ async fn build_oidc_authenticator(
     provider: &OidcProviderConfig,
     required_claims: Vec<(String, limes::ClaimRule)>,
 ) -> anyhow::Result<limes::jwks::JWKSWebAuthenticator> {
-    let mut authenticator = limes::jwks::JWKSWebAuthenticator::new_with_bearer_token_file(
+    let discovery = limes::jwks::DiscoveryConfig::builder()
+        .token_file(provider.bearer_token_file.clone())
+        .build();
+    let mut authenticator = limes::jwks::JWKSWebAuthenticator::new_with_discovery_config(
         provider.uri.as_ref(),
         Some(std::time::Duration::from_hours(1)),
-        provider.bearer_token_file.clone(),
+        discovery,
     )
     .await?
     .set_idp_id(idp_id);
