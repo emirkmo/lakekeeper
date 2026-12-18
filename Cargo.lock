@@ -4469,8 +4469,7 @@ dependencies = [
 [[package]]
 name = "limes"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cc95588ffd347f6cc821f94c377abd8b0e6c39c63959c2928d4da3d30a6629c"
+source = "git+https://github.com/emirkmo/limes-rs.git?rev=cc05ab80b6d60773fe2cec7e47555ad6f709ba15#cc05ab80b6d60773fe2cec7e47555ad6f709ba15"
 dependencies = [
  "aws-lc-rs",
  "axum",
