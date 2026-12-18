@@ -4181,6 +4181,10 @@ mod test {
                 "LAKEKEEPER_TEST__OPENID_PROVIDERS__EKS-PROD__AUDIENCE",
                 "sts.amazonaws.com",
             );
+            jail.set_env(
+                "LAKEKEEPER_TEST__OPENID_PROVIDERS__EKS-PROD__BEARER_TOKEN_FILE",
+                "/run/token",
+            );
 
             let config = get_config();
             assert_eq!(config.openid_providers.len(), 2);
@@ -4191,9 +4195,11 @@ mod test {
                 Some(vec!["https://company.okta.com".to_string()])
             );
             assert_eq!(okta.subject_claims, Some(vec!["sub".to_string()]));
+            assert_eq!(okta.bearer_token_file, None);
 
             let eks = config.openid_providers.get("eks-prod").unwrap();
             assert_eq!(eks.audience, Some(vec!["sts.amazonaws.com".to_string()]));
+            assert_eq!(eks.bearer_token_file, Some("/run/token".into()));
 
             Ok(())
         });

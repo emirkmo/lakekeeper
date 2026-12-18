@@ -124,6 +124,9 @@ pub(crate) const WHITESPACE_SEPARATOR: &str = "whitespace";
 pub struct OidcProviderConfig {
     /// The OIDC provider URI (must expose .well-known/openid-configuration)
     pub uri: url::Url,
+    /// Rotating bearer credential for discovery and JWKS requests.
+    #[serde(default)]
+    pub bearer_token_file: Option<std::path::PathBuf>,
     /// Expected audience(s) for tokens from this provider.
     /// Specify multiple audiences as a comma-separated list.
     #[serde(
@@ -541,6 +544,7 @@ pub(crate) fn oidc_provider_configs_from_config(
                 subject_claims: config.openid_subject_claim.clone(),
                 roles_claim: config.openid_roles_claim.clone(),
                 display_name_template: config.openid_display_name_template.clone(),
+                bearer_token_file: None,
                 require_connected_on_startup: true,
                 required_claims: config.openid_required_claims.clone(),
             },
@@ -691,9 +695,13 @@ async fn build_oidc_authenticator(
     provider: &OidcProviderConfig,
     required_claims: Vec<(String, limes::ClaimRule)>,
 ) -> anyhow::Result<limes::jwks::JWKSWebAuthenticator> {
-    let mut authenticator = limes::jwks::JWKSWebAuthenticator::new(
+    let discovery = limes::jwks::DiscoveryConfig::builder()
+        .token_file(provider.bearer_token_file.clone())
+        .build();
+    let mut authenticator = limes::jwks::JWKSWebAuthenticator::new_with_discovery_config(
         provider.uri.as_ref(),
         Some(std::time::Duration::from_hours(1)),
+        discovery,
     )
     .await?
     .set_idp_id(idp_id);
@@ -1533,6 +1541,7 @@ mod tests {
             subject_claims: None,
             roles_claim: None,
             display_name_template: None,
+            bearer_token_file: None,
             require_connected_on_startup: true,
             required_claims,
         }
@@ -2159,6 +2168,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: Some("groups".to_string()),
                 display_name_template: None,
+                bearer_token_file: None,
                 require_connected_on_startup: false,
                 required_claims: HashMap::new(),
             },
@@ -2197,6 +2207,7 @@ mod tests {
                     subject_claims: None,
                     roles_claim: None,
                     display_name_template: None,
+                    bearer_token_file: None,
                     require_connected_on_startup: true,
                     required_claims: HashMap::new(),
                 },
@@ -2221,6 +2232,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: None,
                 display_name_template: template.map(str::to_string),
+                bearer_token_file: None,
                 require_connected_on_startup: true,
                 required_claims: HashMap::new(),
             },
@@ -2257,6 +2269,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: None,
                 display_name_template: None,
+                bearer_token_file: None,
                 require_connected_on_startup: true,
                 required_claims: HashMap::new(),
             },
@@ -2308,6 +2321,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: None,
                 display_name_template: None,
+                bearer_token_file: None,
                 require_connected_on_startup: false,
                 required_claims: HashMap::new(),
             },
@@ -2343,6 +2357,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: None,
                 display_name_template: None,
+                bearer_token_file: None,
                 require_connected_on_startup: true,
                 required_claims: HashMap::new(),
             },
@@ -2372,6 +2387,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: None,
                 display_name_template: None,
+                bearer_token_file: None,
                 require_connected_on_startup: false,
                 required_claims: HashMap::new(),
             },
@@ -2409,6 +2425,7 @@ mod tests {
                 subject_claims: None,
                 roles_claim: None,
                 display_name_template: None,
+                bearer_token_file: None,
                 require_connected_on_startup: true,
                 required_claims: HashMap::new(),
             },
@@ -3046,6 +3063,7 @@ mod tests {
                     subject_claims: None,
                     roles_claim: Some(roles_claim.to_string()),
                     display_name_template: Some(display_name_template.to_string()),
+                    bearer_token_file: None,
                     require_connected_on_startup: true,
                     required_claims: HashMap::new(),
                 }

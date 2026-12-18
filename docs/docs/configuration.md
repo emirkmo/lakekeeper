@@ -350,6 +350,7 @@ A token is routed to the **first** authenticator whose `iss` set contains the to
 | `__SUBJECT_CLAIMS` | No | `sub` or `oid,sub` | Claim paths to use as user ID (comma-separated, in order of preference). Dot notation nests, as for `ROLES_CLAIM`. Defaults to `oid,sub`. |
 | `__ROLES_CLAIM` | No | `resource_access.lakekeeper.roles` | Claim to use in provided JWT tokens to extract roles. |
 | `__DISPLAY_NAME_TEMPLATE` | No | `Service Account {email}` | Fallback display name for this provider's tokens that carry no name claim. Same syntax and precedence as `LAKEKEEPER__OPENID_DISPLAY_NAME_TEMPLATE` in the OpenID table above (dot-notation `{claim.path}` placeholders, `{{`/`}}` for literal braces, a real name claim wins, malformed templates abort startup). |
+| `__BEARER_TOKEN_FILE` | No | `/var/run/secrets/kubernetes.io/serviceaccount/token` | Read a bearer token before each discovery and signing key request. Use a trusted HTTPS provider. Its advertised key URL receives the token even on a different HTTPS origin. The HTTP client strips credentials on cross-origin redirects. |
 | `__REQUIRE_CONNECTED_ON_STARTUP` | No | `true` | When `true` (default), Lakekeeper refuses to start if this provider's OIDC/JWKS configuration cannot be loaded. Set to `false` to skip this provider while continuing startup. |
 
 **Example: Okta + EKS OIDC**
